@@ -1,0 +1,15 @@
+groups:
+  - name: node_app_alerts
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[1m]))
+          /
+          sum(rate(http_requests_total[1m]))
+          > 0.02
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "High HTTP error rate on Node service"
+          description: "The HTTP error rate has exceeded 2% (current rate: {{ $value | humanizePercentage }})."
